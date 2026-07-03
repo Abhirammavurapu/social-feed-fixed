@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Feed</title>
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .post{
+            animation:pop .4s;
+        }
+        @keyframes pop{
+            0%{ transform:scale(.8); opacity:0; }
+            100%{ transform:scale(1); opacity:1; }
+        }
+        #searchInput{
+            padding:10px;
+            width:250px;
+            border:none;
+            border-radius:5px;
+            margin-left:20px;
+        }
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+        body{ background:#eef2f7; }
+        header{
+            background:#1877f2;
+            color:white;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:15px 30px;
+            position:sticky;
+            top:0;
+            z-index:1000;
+            flex-wrap:wrap;
+            gap:10px;
+            box-shadow:0 2px 10px rgba(0,0,0,.15);
+        }
+        header h2{ font-size:26px; display:flex; align-items:center; gap:10px; }
+        .user-area{
+            display:flex;
+            gap:10px;
+            flex-wrap:wrap;
+            align-items:center;
+        }
+        .user-area input{
+            padding:10px 14px;
+            border:2px solid transparent;
+            outline:none;
+            border-radius:6px;
+            width:200px;
+            transition:.2s;
+        }
+        .user-area input:focus{
+            border-color:white;
+            box-shadow:0 0 0 3px rgba(255,255,255,.25);
+        }
+        .user-area button{
+            padding:10px 18px;
+            border:none;
+            border-radius:6px;
+            background:white;
+            color:#1877f2;
+            cursor:pointer;
+            font-weight:bold;
+            transition:.2s;
+        }
+        .user-area button:hover{ background:#ddd; transform:translateY(-1px); }
+        .user-area button:active{ transform:translateY(0); }
+        #darkModeBtn{
+            padding:10px 15px;
+            border:none;
+            cursor:pointer;
+            margin-left:10px;
+            border-radius:5px;
+            transition:transform .3s ease, background .2s ease;
+        }
+        #darkModeBtn:hover{ transform:rotate(20deg) scale(1.08); }
+        .dark{ background:#1b1b1b; color:white; }
+        .dark header{ background:#111; }
+        .dark .post, .dark .post-box, .dark .sidebar, .dark .right-sidebar{
+            background:#2b2b2b;
+            color:white;
+        }
+        .dark textarea, .dark input, .dark select{
+            background:#444;
+            color:white;
+            border:1px solid #666;
+        }
+        .dark .comment{ background:#3a3a3a; }
+        .dark #trendingList li{ background:#3a3a3a; }
+        .dark #categoryFilters button{ background:#3a3a3a; color:white; border-color:#555; }
+        .dark .nav-btn{ background:#333; color:white; }
+        .dark .nav-btn:hover{ background:#3d3d3d; }
+        #currentUserBadge{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            font-size:14px;
+            background:rgba(255,255,255,0.15);
+            padding:6px 12px;
+            border-radius:20px;
+            border:1px solid rgba(255,255,255,.3);
+        }
+        #currentUserBadge .mini-avatar{
+            width:24px;
+            height:24px;
+            border-radius:50%;
+            background:white;
+            color:#1877f2;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-weight:bold;
+            font-size:12px;
+        }
+        .container{
+            display:flex;
+            width:95%;
+            margin:20px auto;
+            gap:20px;
+            align-items:flex-start;
+        }
+        .sidebar{
+            width:220px;
+            background:white;
+            border-radius:10px;
+            padding:20px;
+            height:fit-content;
+            box-shadow:0 2px 8px rgba(0,0,0,.15);
+        }
+        .sidebar h3{ margin-bottom:20px; font-size:13px; color:#888; text-transform:uppercase; letter-spacing:.5px; }
+        .sidebar h4{ margin:16px 0 10px; font-size:13px; color:#888; text-transform:uppercase; letter-spacing:.5px; }
+        .nav-btn{
+            width:100%;
+            display:flex;
+            align-items:center;
+            gap:10px;
+            padding:12px;
+            margin-bottom:8px;
+            border:none;
+            border-left:4px solid transparent;
+            border-radius:6px;
+            background:#f1f4fa;
+            color:#333;
+            cursor:pointer;
+            font-size:14px;
+            font-weight:600;
+            transition:.2s;
+        }
+        .nav-btn i{ width:16px; text-align:center; color:#1877f2; transition:.2s; }
+        .nav-btn:hover{ background:#e4ebfb; transform:translateX(2px); }
+        .nav-btn.active{
+            background:#1877f2;
+            color:white;
+            border-left-color:#0f3d8a;
+        }
+        .nav-btn.active i{ color:white; }
+        .sidebar hr{ border:none; border-top:1px solid #eee; margin:16px 0 12px; }
+        #categoryFilters button{
+            width:100%;
+            text-align:left;
+            padding:9px 12px;
+            margin-bottom:6px;
+            border:1px solid #ddd;
+            border-radius:6px;
+            background:#f5f5f5;
+            color:#333;
+            cursor:pointer;
+            font-size:13px;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            transition:.2s;
+        }
+        #categoryFilters button .cat-label{ display:flex; align-items:center; gap:8px; }
+        #categoryFilters button .cat-dot{
+            width:8px;
+            height:8px;
+            border-radius:50%;
+            flex-shrink:0;
+        }
+        #categoryFilters button:hover{ transform:translateX(2px); }
+        #categoryFilters button.active{ background:#1877f2; color:white; border-color:#1877f2; }
+        #categoryFilters button:hover{ background:#e2e2e2; }
+        #categoryFilters button.active:hover{ background:#0f62d4; }
+        .feed{ flex:1; min-width:0; }
+        .post-box{
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 2px 8px rgba(0,0,0,.15);
+            margin-bottom:20px;
+        }
+        .post-box h3{ margin-bottom:15px; }
+        #categorySelect{
+            padding:9px 12px;
+            border:1px solid #ccc;
+            border-radius:6px;
+            margin-bottom:12px;
+            font-size:14px;
+            background:white;
+            cursor:pointer;
+        }
+        textarea{
+            width:100%;
+            min-height:120px;
+            resize:none;
+            padding:12px;
+            border:1px solid #ccc;
+            border-radius:8px;
+            font-size:15px;
+            outline:none;
+        }
+        textarea:focus{ border-color:#1877f2; }
+        .bottom{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-top:12px;
+            flex-wrap:wrap;
+            gap:10px;
+        }
+        .bottom span{ font-weight:bold; color:#555; }
+        .bottom span.warn{ color:#ff4444; }
+        .preview{
+            width:100%;
+            display:none;
+            margin-top:15px;
+            border-radius:10px;
+            max-height:350px;
+            object-fit:cover;
+        }
+        .buttons{ display:flex; gap:10px; margin-top:15px; }
+        .buttons button{
+            padding:10px 20px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:15px;
+        }
+        #postBtn{ background:#1877f2; color:white; }
+        #clearBtn{ background:#ff4444; color:white; }
+        #postBtn:hover{ background:#0f62d4; }
+        #postBtn:disabled{ background:#a9c4f2; cursor:not-allowed; }
+        #clearBtn:hover{ background:#d62c2c; }
+        .post{
+            background:white;
+            padding:18px;
+            border-radius:10px;
+            margin-bottom:20px;
+            box-shadow:0 2px 8px rgba(0,0,0,.15);
+        }
+        .post-header{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+        }
+        .user-info{ display:flex; align-items:center; gap:12px; }
+        .avatar{
+            width:45px;
+            height:45px;
+            border-radius:50%;
+            background:#1877f2;
+            color:white;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            font-size:20px;
+            font-weight:bold;
+            flex-shrink:0;
+        }
+        .post-time{ color:gray; font-size:13px; }
+        .cat-badge{
+            font-size:11px;
+            font-weight:bold;
+            padding:4px 10px;
+            border-radius:12px;
+            white-space:nowrap;
+            text-transform:uppercase;
+            letter-spacing:.3px;
+        }
+        .post-content{ margin-top:15px; line-height:1.6; font-size:15px; white-space:pre-wrap; }
+        .post-content .hashtag{ color:#1877f2; font-weight:bold; cursor:pointer; }
+        .post-content .mention{ color:#8b4c8c; font-weight:bold; cursor:pointer; }
+        .post img{
+            width:100%;
+            margin-top:15px;
+            border-radius:10px;
+            max-height:450px;
+            object-fit:cover;
+        }
+        .actions{ display:flex; gap:10px; margin-top:15px; flex-wrap:wrap; }
+        .actions button{
+            flex:1;
+            min-width:90px;
+            padding:10px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            background:#f1f1f1;
+            transition:.3s;
+        }
+        .actions button:hover{ background:#ddd; }
+        .like-btn.active{ background:#1877f2; color:white; }
+        .comment-toggle.active{ background:#1877f2; color:white; }
+        .edit-btn{ color:#1877f2; }
+        .edit-btn:hover{ background:#e8f0fe; }
+        .share-btn{ color:#2e9e5b; }
+        .share-btn:hover{ background:#e5f5ec; }
+        .share-btn.shared{ background:#2e9e5b; color:white; }
+        .comment-box{ margin-top:15px; }
+        .comment-box input{
+            width:100%;
+            padding:10px;
+            border:1px solid #ccc;
+            border-radius:6px;
+            outline:none;
+            transition:border-color .2s;
+        }
+        .comment-box input:focus{ border-color:#1877f2; }
+        .comment-submit{
+            background:#1877f2;
+            color:white;
+            border:none;
+            padding:9px 18px;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:14px;
+            margin-top:10px;
+            transition:.2s;
+        }
+        .comment-submit:hover{ background:#0f62d4; }
+        .comment-list{ margin-top:10px; }
+        .comment{
+            background:#f5f5f5;
+            padding:10px;
+            border-radius:6px;
+            margin-top:8px;
+            font-size:14px;
+        }
+        #loadMore{
+            display:none;
+            margin:25px auto;
+            padding:12px 25px;
+            border:none;
+            border-radius:6px;
+            background:#1877f2;
+            color:white;
+            cursor:pointer;
+        }
+        #loadMore:hover{ background:#0f62d4; }
+        #newPostIndicator{
+            display:none;
+            background:#4CAF50;
+            color:white;
+            padding:12px;
+            text-align:center;
+            border-radius:8px;
+            margin-bottom:20px;
+            cursor:pointer;
+        }
+        #emptyState{
+            display:none;
+            text-align:center;
+            color:#888;
+            padding:40px 20px;
+            background:white;
+            border-radius:10px;
+        }
+        #formMsg{
+            display:none;
+            margin-top:10px;
+            padding:10px 14px;
+            border-radius:6px;
+            font-size:13px;
+            font-weight:bold;
+        }
+        #formMsg.error{ background:#ffe1e1; color:#c62828; display:block; }
+        #toastContainer{
+            position:fixed;
+            bottom:24px;
+            left:50%;
+            transform:translateX(-50%);
+            z-index:3000;
+            display:flex;
+            flex-direction:column;
+            gap:8px;
+            align-items:center;
+        }
+        .toast{
+            background:#1877f2;
+            color:white;
+            padding:11px 18px;
+            border-radius:20px;
+            font-size:13px;
+            font-weight:bold;
+            box-shadow:0 4px 14px rgba(0,0,0,.25);
+            opacity:0;
+            transform:translateY(10px);
+            transition:opacity .25s ease, transform .25s ease;
+        }
+        .toast.show{ opacity:1; transform:translateY(0); }
+        .edit-box textarea{
+            width:100%;
+            min-height:80px;
+            padding:10px;
+            border:1px solid #1877f2;
+            border-radius:6px;
+            font-size:14px;
+            outline:none;
+            resize:none;
+        }
+        .edit-box .edit-actions{
+            display:flex;
+            gap:8px;
+            margin-top:8px;
+        }
+        .edit-box .edit-actions button{
+            padding:8px 16px;
+            border:none;
+            border-radius:6px;
+            cursor:pointer;
+            font-size:13px;
+        }
+        .edit-save{ background:#1877f2; color:white; }
+        .edit-cancel{ background:#eee; color:#333; }
+        .delete-btn.confirming{ background:#ff4444; color:white; }
+        #scrollTop{
+            position:fixed;
+            bottom:20px;
+            right:20px;
+            width:55px;
+            height:55px;
+            border:none;
+            border-radius:50%;
+            background:#1877f2;
+            color:white;
+            font-size:20px;
+            cursor:pointer;
+            display:none;
+        }
+        #scrollTop:hover{ background:#0f62d4; }
+        .right-sidebar{
+            width:250px;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 2px 8px rgba(0,0,0,.15);
+            height:fit-content;
+            flex-shrink:0;
+        }
+        .right-sidebar h3{ margin-bottom:15px; }
+        #trendingList{ list-style:none; }
+        #trendingList li{
+            padding:10px;
+            margin:8px 0;
+            background:#f3f3f3;
+            border-radius:6px;
+            cursor:pointer;
+            transition:.3s;
+            display:flex;
+            justify-content:space-between;
+            font-size:14px;
+        }
+        #trendingList li:hover{ background:#1877f2; color:white; }
+        #trendingList .empty-trend{ color:#999; cursor:default; background:none; }
+        #trendingList .empty-trend:hover{ background:none; color:#999; }
+        @media(max-width:900px){
+            .container{ flex-direction:column; }
+            .sidebar, .right-sidebar{ width:100%; }
+            .user-area{ flex-direction:column; align-items:stretch; }
+            .user-area input{ width:100%; }
+            header{ flex-direction:column; gap:10px; text-align:center; }
+            .buttons{ flex-direction:column; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h2><i class="fa-solid fa-comments"></i> Social Feed</h2>
+    <div class="user-area">
+        <span id="currentUserBadge" style="display:none;">
+            <span class="mini-avatar" id="miniAvatar"></span>
+            <span id="miniName"></span>
+        </span>
+        <input type="text" id="username" placeholder="Enter username">
+        <input type="text" id="searchInput" placeholder="Search posts, #tags, @mentions...">
+        <button id="darkModeBtn">🌙</button>
+        <button id="saveUser">Save</button>
+    </div>
+</header>
+<div class="container">
+    <aside class="sidebar">
+        <h3>Menu</h3>
+        <button id="allPostsBtn" class="nav-btn active"><i class="fa-solid fa-globe"></i> All Posts</button>
+        <button id="myPostsBtn" class="nav-btn"><i class="fa-solid fa-user"></i> My Posts</button>
+        <hr>
+        <h4>Categories</h4>
+        <div id="categoryFilters"></div>
+    </aside>
+    <main class="feed">
+        <div class="post-box">
+            <h3>Create Post</h3>
+            <select id="categorySelect"></select>
+            <textarea id="postText" maxlength="250" placeholder="What's on your mind? Use #hashtags and @mentions..."></textarea>
+            <div class="bottom">
+                <span id="charCount">0 / 250</span>
+                <input type="file" id="imageInput" accept="image/*">
+            </div>
+            <img id="previewImage" class="preview" src="" alt="Preview">
+            <div class="buttons">
+                <button id="postBtn"><i class="fa-solid fa-paper-plane"></i> Post</button>
+                <button id="clearBtn">Clear</button>
+            </div>
+            <div id="formMsg"></div>
+        </div>
+        <div id="newPostIndicator">✅ Post added!</div>
+        <div id="feedContainer"></div>
+        <div id="emptyState">No posts yet. Say something! 🎉</div>
+        <button id="loadMore">Load More</button>
+    </main>
+    <aside class="right-sidebar">
+        <h3>🔥 Trending Topics</h3>
+        <ul id="trendingList"></ul>
+    </aside>
+</div>
+<button id="scrollTop"><i class="fa-solid fa-arrow-up"></i></button>
+<div id="toastContainer"></div>
+<script>
+const usernameInput   = document.getElementById("username");
+const saveUserBtn     = document.getElementById("saveUser");
+const currentUserBadge= document.getElementById("currentUserBadge");
+const miniAvatar       = document.getElementById("miniAvatar");
+const miniName          = document.getElementById("miniName");
+const postText   = document.getElementById("postText");
+const imageInput = document.getElementById("imageInput");
+const previewImage = document.getElementById("previewImage");
+const charCount   = document.getElementById("charCount");
+const categorySelect = document.getElementById("categorySelect");
+const categoryFilters = document.getElementById("categoryFilters");
+const postBtn  = document.getElementById("postBtn");
+const clearBtn = document.getElementById("clearBtn");
+const feedContainer = document.getElementById("feedContainer");
+const emptyState     = document.getElementById("emptyState");
+const allPostsBtn = document.getElementById("allPostsBtn");
+const myPostsBtn  = document.getElementById("myPostsBtn");
+const loadMoreBtn = document.getElementById("loadMore");
+const scrollTopBtn = document.getElementById("scrollTop");
+const indicator     = document.getElementById("newPostIndicator");
+const darkBtn      = document.getElementById("darkModeBtn");
+const searchInput  = document.getElementById("searchInput");
+const trendingList = document.getElementById("trendingList");
+//selected the ids by using the document.getElementById method and stored them in variables for later use in the script.
+const MAX_CHARS = 250;//only the 250 words can be post in the social media feed
+//
+const CATEGORIES = [
+    { key:"general",      label:"General",      color:"#666666" },
+    { key:"question",     label:"Question",     color:"#1877f2" },
+    { key:"announcement", label:"Announcement", color:"#c77e1c" },
+    { key:"discussion",   label:"Discussion",   color:"#2e9e5b" },
+    { key:"showcase",     label:"Showcase",     color:"#8b4c8c" }
+];// the categories for the posts, each with a key, label, and color.
+function catInfo(key){ return CATEGORIES.find(c => c.key === key) || CATEGORIES[0]; }
+// This function searches the category array and returns the details of a category using its key.
+// If no matching category is found, it returns the first category (general) as a default.
+let currentUser  = localStorage.getItem("username") || ""; //Stores logged-in username
+let currentView  = "all"; //Shows All Posts or My Posts
+let currentCategory = null;//Stores selected category filter
+let visiblePosts = 5; //Number of visible posts
+let selectedImage = "";  //Stores uploaded image
+//
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+//When the application starts, it loads all saved posts from Local Storage.
+//  If there are no saved posts, it creates an empty array.
+if (currentUser !== "") {
+    usernameInput.value = currentUser;
+    showUserBadge(currentUser);
+}
+// If a username is already saved in Local Storage, it populates the username input field and displays the user badge.
+function showUserBadge(name){
+    currentUserBadge.style.display = "flex";
+    miniAvatar.textContent = name.charAt(0).toUpperCase();
+    miniName.textContent = name;
+}
+// This function displays the user badge with the first letter of the username and the full username.
+saveUserBtn.onclick = () => {
+    const name = usernameInput.value.trim();
+    if (name === "") {
+        showFormMsg("Enter a username first.");
+        return;
+    }
+    currentUser = name;
+    localStorage.setItem("username", currentUser);
+    showUserBadge(currentUser);
+    hideFormMsg();
+    toast(`Signed in as ${name}`);
+    renderPosts(); 
+};
+
+// ---- Inline feedback helpers (replace alert/confirm/prompt, which browsers
+const formMsg = document.getElementById("formMsg");
+function showFormMsg(text){
+    formMsg.textContent = text;
+    formMsg.className = "error";
+}
+// This function displays an error message in the form message area.
+function hideFormMsg(){
+    formMsg.textContent = "";
+    formMsg.className = "";
+}
+// This function clears any error message from the form message area.
+function toast(text){
+    const container = document.getElementById("toastContainer");
+    const t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = text;
+    container.appendChild(t);
+    requestAnimationFrame(() => t.classList.add("show"));
+    setTimeout(() => {
+        t.classList.remove("show");
+        setTimeout(() => t.remove(), 300);
+    }, 2400);
+}
+// Displays small popup messages such as: "Signed in as [username]" or "Post added!" for a few seconds.
+function escapeHtml(str){
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+}
+//This function prevents HTML or script injection by converting special characters into safe text before displaying user input.
+function highlightHashtags(safeText){
+    return safeText.replace(/#(\w+)/g, '<span class="hashtag" onclick="filterByTag(\'$1\')">#$1</span>');
+}
+//This function detects hashtags in a post, styles them, and makes them clickable for quick filtering.
+function highlightMentions(safeText){
+    return safeText.replace(/@(\w+)/g, '<span class="mention" onclick="filterByMention(\'$1\')">@$1</span>');
+}
+// Populate the category dropdown in the composer
+CATEGORIES.forEach(c => {
+    const opt = document.createElement("option");
+    opt.value = c.key;
+    opt.textContent = c.label;
+    categorySelect.appendChild(opt);
+});
+//his code dynamically creates the category dropdown using the categories array.
+//  If I add a new category to the array, it automatically appears in the dropdown without modifying the HTML.
+postText.addEventListener("input", () => {
+    charCount.innerText = `${postText.value.length} / ${MAX_CHARS}`;
+    charCount.classList.toggle("warn", postText.value.length > MAX_CHARS - 20);
+    localStorage.setItem("draft", postText.value);
+    updatePostBtnState();
+});//This code updates the character count as the user types, warns when approaching the limit, and saves the draft to Local Storage.
+function updatePostBtnState(){
+    const hasContent = postText.value.trim().length > 0 || selectedImage !== "";
+    postBtn.disabled = !hasContent;
+}//This function enables or disables the post button based on whether there is text or an image selected.
+const draft = localStorage.getItem("draft");
+if (draft) {
+    postText.value = draft;
+    charCount.innerText = `${draft.length} / ${MAX_CHARS}`;
+}// If there is a saved draft in Local Storage, it populates the post text area and updates the character count.
+imageInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        selectedImage = e.target.result;
+        previewImage.src = selectedImage;
+        previewImage.style.display = "block";
+        updatePostBtnState();
+    };// This code handles image uploads, reads the selected file, and displays a preview. It also updates the post button state.
+    reader.readAsDataURL(file);
+});
+class Comment {
+    constructor(user, text) {
+        this.id = Date.now() + Math.floor(Math.random() * 1000);
+        this.user = user;
+        this.text = text;
+        this.time = new Date();
+    }
+}//The Comment class is used to create comment objects. Every comment has its own unique ID, username, text, and timestamp
+class Post {
+    constructor(user, text, image, category) {
+        this.id = Date.now();
+        this.user = user;
+        this.text = text;
+        this.image = image;
+        this.category = category || "general";
+        this.likes = 0;
+        this.liked = false;
+        this.shares = 0;
+        this.comments = [];
+        this.time = new Date();
+        this.commentsOpen = false; 
+    }
+}//The Post class is used to create post objects. Every post has its own unique ID, username, text, image, category, likes, shares, comments, timestamp, and a flag to indicate if comments are open.
+function savePosts() {
+    localStorage.setItem("posts", JSON.stringify(posts));
+}// This function saves the current posts array to Local Storage in JSON format.
+function getRelativeTime(date) {
+    const now = new Date();
+    const postDate = new Date(date);
+    const seconds = Math.floor((now - postDate) / 1000);
+    if (seconds < 60) return "Just now";
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return minutes + " min ago";
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + " hr ago";
+    const days = Math.floor(hours / 24);
+    return days + " day(s) ago";
+}// This function calculates the relative time since a post or comment was made, returning a human-readable string like "5 min ago" or "2 day(s) ago".
+postBtn.addEventListener("click", () => {
+    if (currentUser === "") {
+        showFormMsg("Please save your username first (top right).");
+        return;
+    }
+    if (postText.value.trim() === "" && selectedImage === "") {
+        showFormMsg("Write something or attach an image first.");
+        return;
+    }// This code checks if the user is logged in and if there is content to post. If not, it shows an error message.
+    hideFormMsg();
+    const post = new Post(currentUser, postText.value.trim(), selectedImage, categorySelect.value);
+    posts.unshift(post);
+    savePosts();
+    postText.value = "";
+    selectedImage = "";
+    imageInput.value = "";
+    previewImage.src = "";
+    previewImage.style.display = "none";
+    charCount.innerText = `0 / ${MAX_CHARS}`;
+    localStorage.removeItem("draft");
+    updatePostBtnState();
+    visiblePosts = Math.max(visiblePosts, 5);
+    renderPosts();
+    renderTrending();
+    renderCategoryFilters();
+    indicator.style.display = "block";
+    setTimeout(() => { indicator.style.display = "none"; }, 2000);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});//The Comment class is used to create comment objects. 
+//Every comment has its own unique ID, username, text, and timestamp
+clearBtn.addEventListener("click", () => {
+    postText.value = "";
+    imageInput.value = "";
+    selectedImage = "";
+    previewImage.src = "";
+    previewImage.style.display = "none";
+    charCount.innerText = `0 / ${MAX_CHARS}`;
+    localStorage.removeItem("draft");
+    updatePostBtnState();
+});//This code clears the post text area, image input, and preview when the clear button is clicked.
+// It also resets the character count and removes any saved draft from Local Storage.
+function renderCategoryFilters(){
+    categoryFilters.innerHTML = "";
+    const allBtn = document.createElement("button");
+    allBtn.className = currentCategory === null ? "active" : "";
+    allBtn.innerHTML = `<span class="cat-label"><span class="cat-dot" style="background:#999"></span>All</span><span>${posts.length}</span>`;
+    allBtn.onclick = () => { currentCategory = null; visiblePosts = 5; renderCategoryFilters(); renderPosts(); };
+    categoryFilters.appendChild(allBtn);
+    CATEGORIES.forEach(c => {
+        const count = posts.filter(p => p.category === c.key).length;
+        const btn = document.createElement("button");
+        btn.className = currentCategory === c.key ? "active" : "";
+        btn.innerHTML = `<span class="cat-label"><span class="cat-dot" style="background:${c.color}"></span>${c.label}</span><span>${count}</span>`;
+        btn.onclick = () => { currentCategory = c.key; visiblePosts = 5; renderCategoryFilters(); renderPosts(); };
+        categoryFilters.appendChild(btn);
+    });
+}//
+function renderPosts() {
+    feedContainer.innerHTML = "";
+    let list = currentView === "mine"
+        ? posts.filter(post => post.user === currentUser)
+        : posts;
+    if (currentCategory) {
+        list = list.filter(post => post.category === currentCategory);
+    }
+    const keyword = searchInput.value.trim().toLowerCase();
+    if (keyword) {
+        const cleanKeyword = keyword.replace(/^@/, "");
+        list = list.filter(post =>
+            post.text.toLowerCase().includes(keyword) ||
+            post.user.toLowerCase().includes(cleanKeyword) ||
+            catInfo(post.category).label.toLowerCase().includes(keyword)
+        );
+    }// This function renders the posts in the feed based on the current view (all posts or my posts), selected category, and search keyword
+    //. It filters the posts accordingly.
+    emptyState.style.display = list.length === 0 ? "block" : "none";
+    list.slice(0, visiblePosts).forEach(post => {
+        let safeText = highlightHashtags(escapeHtml(post.text));
+        safeText = highlightMentions(safeText);
+        const safeUser  = escapeHtml(post.user);
+        const cat = catInfo(post.category);
+        const div = document.createElement("div");
+        div.className = "post";
+        div.dataset.id = post.id;
+        div.innerHTML = `
+            <div class="post-header">
+                <div class="user-info">
+                    <div class="avatar">${safeUser.charAt(0).toUpperCase()}</div>
+                    <div>
+                        <h3>${safeUser}</h3>
+                        <p class="post-time">${getRelativeTime(post.time)}</p>
+                    </div>
+                </div>
+                <span class="cat-badge" style="background:${cat.color}22;color:${cat.color}">${cat.label}</span>
+            </div>
+            <div class="post-content">
+                <p>${safeText}</p>
+                ${post.image ? `<img src="${post.image}" alt="Post Image">` : ""}
+            </div>
+            <div class="actions">
+                <button class="like-btn ${post.liked ? "active" : ""}" onclick="toggleLike(${post.id})">
+                    ❤️ Like (${post.likes})
+                </button>
+                <button class="comment-toggle ${post.commentsOpen ? "active" : ""}" onclick="toggleComments(${post.id}, this)">
+                    💬 Comments (${post.comments.length})
+                </button>
+                <button class="share-btn" onclick="sharePost(${post.id}, this)">
+                    🔗 Share (${post.shares || 0})
+                </button>
+                ${post.user === currentUser ? `
+                    <button class="edit-btn" onclick="editPost(${post.id})">✏ Edit</button>
+                    <button class="delete-btn" onclick="deletePost(${post.id}, this)">🗑 Delete</button>
+                ` : ""}
+            </div>
+            <div id="comments-${post.id}"></div>
+        `;
+        feedContainer.appendChild(div);
+        if (post.commentsOpen) {
+            renderCommentBox(post);
+        }
+    });// This code creates the HTML structure for each post, including the user info, content, actions (like, comment, share), and comments section.
+    // It appends each post to the feed container.
+    loadMoreBtn.style.display = visiblePosts < list.length ? "block" : "none";
+}
+function toggleLike(id) {
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+    if (post.liked) {
+        post.likes--;
+        post.liked = false;
+    } else {
+        post.likes++;
+        post.liked = true;
+    }
+    savePosts();
+    renderPosts();
+}/// This function toggles the like status of a post. It increments or decrements the like count and updates the liked state, then saves and re-renders the posts.
+
+function toggleComments(id, btn) {
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+    post.commentsOpen = !post.commentsOpen;
+    const container = document.getElementById(`comments-${id}`);
+    if (post.commentsOpen) {
+        renderCommentBox(post);
+    } else {
+        container.innerHTML = "";
+    }
+    if (btn) btn.classList.toggle("active", post.commentsOpen);
+}// This function toggles the visibility of the comments section for a post.
+function renderCommentBox(post) {
+    const container = document.getElementById(`comments-${post.id}`);
+    if (!container) return;
+    container.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "comment-box";
+    post.comments.forEach(comment => {
+        const div = document.createElement("div");
+        div.className = "comment";
+        div.innerHTML = `<strong>${escapeHtml(comment.user)}</strong><br>${escapeHtml(comment.text)}`;
+        box.appendChild(div);
+    });// This code creates a comment box for a post, displaying all existing comments.
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "Write a comment...";
+    box.appendChild(input);
+    const warn = document.createElement("div");
+    warn.style.cssText = "display:none;color:#c62828;font-size:12px;font-weight:bold;margin-top:6px;";
+    box.appendChild(warn);
+    const btn = document.createElement("button");
+    btn.className = "comment-submit";
+    btn.innerText = "Add Comment";
+    btn.onclick = () => {
+        if (!currentUser) {
+            warn.textContent = "Please save your username first (top right).";
+            warn.style.display = "block";
+            return;
+        }
+        if (input.value.trim() === "") return;
+        post.comments.push(new Comment(currentUser, input.value.trim()));
+        savePosts();
+        renderPosts(); 
+    };// This code adds an input field and a button for adding new comments. 
+    //It checks if the user is logged in and if the comment is not empty before adding it to the post's comments array, saving, and re-rendering the posts.
+    input.addEventListener("keydown", e => { if (e.key === "Enter") btn.click(); });
+    box.appendChild(btn);
+    container.appendChild(box);
+}
+function deletePost(id, btn) {
+    // Two-step inline confirm instead of confirm(), which can be blocked
+    // in sandboxed/embedded browser contexts.
+    if (btn && !btn.classList.contains("confirming")) {
+        btn.classList.add("confirming");
+        btn.innerHTML = "🗑 Confirm?";
+        setTimeout(() => {
+            if (btn.isConnected) {
+                btn.classList.remove("confirming");
+                btn.innerHTML = "🗑 Delete";
+            }
+        }, 3000);
+        return;
+    }
+    posts = posts.filter(post => post.id !== id);
+    savePosts();
+    renderPosts();
+    renderTrending();
+    renderCategoryFilters();
+    toast("Post deleted");
+}
+function editPost(id) {
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+    const postDiv = feedContainer.querySelector(`.post[data-id="${id}"]`);
+    if (!postDiv) return;
+    const contentP = postDiv.querySelector(".post-content p");
+    if (!contentP) return;
+
+    const editBox = document.createElement("div");
+    editBox.className = "edit-box";
+    const textarea = document.createElement("textarea");
+    textarea.maxLength = MAX_CHARS;
+    textarea.value = post.text;
+    editBox.appendChild(textarea);
+
+    const actions = document.createElement("div");
+    actions.className = "edit-actions";
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "edit-save";
+    saveBtn.textContent = "Save";
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "edit-cancel";
+    cancelBtn.textContent = "Cancel";
+    actions.appendChild(saveBtn);
+    actions.appendChild(cancelBtn);
+    editBox.appendChild(actions);
+
+    contentP.style.display = "none";
+    contentP.after(editBox);
+    textarea.focus();
+
+    saveBtn.onclick = () => {
+        if (textarea.value.trim() === "") return;
+        post.text = textarea.value.trim();
+        savePosts();
+        renderPosts();
+        renderTrending();
+        toast("Post updated");
+    };
+    cancelBtn.onclick = () => {
+        editBox.remove();
+        contentP.style.display = "";
+    };
+}
+function sharePost(id, btn) {
+    const post = posts.find(p => p.id === id);
+    if (!post) return;
+    const shareText = `${post.text}\n\n— @${post.user} on Social Feed`;
+    const finish = () => {
+        post.shares = (post.shares || 0) + 1;
+        savePosts();
+        renderPosts();
+        toast("Post copied to clipboard!");
+        // Re-find the button after renderPosts() rebuilds the DOM, so the
+        // brief highlight still lands on the right post's Share button.
+        const freshBtn = feedContainer.querySelector(`.post[data-id="${id}"] .share-btn`);
+        if (freshBtn) {
+            freshBtn.classList.add("shared");
+            setTimeout(() => freshBtn.classList.remove("shared"), 1200);
+        }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(finish).catch(finish);
+    } else {
+        finish();
+    }
+}
+myPostsBtn.addEventListener("click", () => {
+    currentView = "mine";
+    visiblePosts = 5;
+    myPostsBtn.classList.add("active");
+    allPostsBtn.classList.remove("active");
+    renderPosts();
+});
+allPostsBtn.addEventListener("click", () => {
+    currentView = "all";
+    visiblePosts = 5;
+    allPostsBtn.classList.add("active");
+    myPostsBtn.classList.remove("active");
+    renderPosts();
+});
+// ================= Load More (FIX: no longer resets filter) =================
+loadMoreBtn.addEventListener("click", () => {
+    visiblePosts += 5;
+    renderPosts();
+});
+// ================= Search (FIX: routed through renderPosts so it respects filter + pagination) =================
+searchInput.addEventListener("input", () => {
+    renderPosts();
+});
+// Clicking a hashtag inside a post searches for it
+function filterByTag(tag) {
+    searchInput.value = "#" + tag;
+    renderPosts();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+// Clicking a mention inside a post searches for that user
+function filterByMention(name) {
+    searchInput.value = name;
+    renderPosts();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+//Trending Topics (FIX: was an empty list before, now computed) 
+function renderTrending() {
+    const counts = {};
+    posts.forEach(post => {
+        const tags = post.text.match(/#(\w+)/g) || [];
+        tags.forEach(tag => {
+            const clean = tag.slice(1).toLowerCase();
+            counts[clean] = (counts[clean] || 0) + 1;
+        });
+    });
+    const sorted = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6);
+    trendingList.innerHTML = "";
+    if (sorted.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty-trend";
+        li.textContent = "No hashtags yet";
+        trendingList.appendChild(li);
+        return;
+    }
+    sorted.forEach(([tag, count]) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>#${escapeHtml(tag)}</span><span>${count}</span>`;
+        li.addEventListener("click", () => filterByTag(tag));
+        trendingList.appendChild(li);
+    });
+}//
+//  Scroll to Top 
+window.addEventListener("scroll", () => {
+    scrollTopBtn.style.display = window.scrollY > 300 ? "block" : "none";
+});
+scrollTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
+//  Refresh Relative Time only (FIX: no longer wipes open comment boxes/search) 
+setInterval(() => {
+    document.querySelectorAll(".post").forEach(div => {
+        const post = posts.find(p => p.id == div.dataset.id);
+        if (!post) return;
+        const timeEl = div.querySelector(".post-time");
+        if (timeEl) timeEl.textContent = getRelativeTime(post.time);
+    });
+}, 60000);
+// Dark Mode 
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+}
+darkBtn.onclick = () => {
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+};
+//  Enter Key Support
+postText.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.key === "Enter") {
+        postBtn.click();
+    }
+});
+updatePostBtnState();
+renderCategoryFilters();
+renderPosts();
+renderTrending();
+</script>
+</body>
+</html>
